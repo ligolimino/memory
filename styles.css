@@ -1,0 +1,407 @@
+/* ================================================================
+   Letterlab — memory
+   1. Lettertype en kleuren (dezelfde als de andere Letterlab-tools)
+   ================================================================ */
+
+@font-face {
+    font-family: Andika;
+    src: url("assets/fonts/andika-400.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+:root {
+    --ink: #056181;
+    --teal: #087f8c;
+    --teal-dark: #08646d;
+    --teal-light: #6fb6be;
+    --blue: #d9f2f4;
+    --paper: #f7fbfb;
+    --line: #c8dfe1;
+    --good: #16805d;
+    --good-soft: #e3f4ec;
+    --bad: #c53b56;
+    --bad-soft: #fee7ed;
+    --tile-line: #cbd8db;
+    --tile-shadow: 0 2px 3px rgba(23, 48, 66, 0.1), 0 6px 14px rgba(23, 48, 66, 0.14);
+    /* Hoe lang het omdraaien duurt (zie ook FLIP_MS in app.js). */
+    --flip: 0.35s;
+}
+
+/* ================================================================
+   2. Basis
+   ================================================================ */
+
+* {
+    box-sizing: border-box;
+}
+html,
+body {
+    margin: 0;
+    height: 100%;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: Andika, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+html.compact,
+html.compact body {
+    /* De versie voor Genially laat de achtergrond van de dia zien. */
+    background: transparent;
+}
+button {
+    font: inherit;
+    touch-action: manipulation;
+}
+.svg-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+.icon {
+    width: 1.6rem;
+    height: 1.6rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.icon.filled {
+    fill: currentColor;
+    stroke-width: 1.5;
+}
+
+/* --u is de basismaat van een kaartje, --cols het aantal kaartjes per
+   rij. app.js berekent ze zo dat alles op het scherm (of in het
+   insluitvak van Genially) past. */
+.app {
+    --u: 60px;
+    --cols: 4;
+    --gap: calc(var(--u) * 0.16);
+    position: relative;
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+}
+.app.compact .stage {
+    padding: 2px;
+}
+.app:not(.compact) .stage {
+    background: #fff;
+}
+
+/* ================================================================
+   3. Instructie (alleen in de volledige versie)
+   ================================================================ */
+
+.instruction-bar {
+    flex: none;
+    display: flex;
+    justify-content: center;
+    padding: 10px 16px;
+    background: #f3f7ea;
+    border-bottom: 1px solid var(--line);
+}
+.play-btn {
+    width: 52px;
+    height: 52px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: var(--tile-shadow);
+}
+.play-btn .icon {
+    width: 24px;
+    height: 24px;
+}
+.play-btn.is-playing {
+    background: var(--teal);
+}
+.play-btn.is-hidden {
+    visibility: hidden;
+}
+
+/* ================================================================
+   4. Het bord: rijen van --cols kaartjes, een onvolledige rij staat
+   in het midden (bv. 4 + 4 + 2).
+   ================================================================ */
+
+.board {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    gap: var(--gap);
+    /* Geen max-width: past de rij niet, dan maakt app.js de kaartjes
+       kleiner (zo blijft het gekozen aantal per rij behouden). */
+    width: calc(var(--cols) * var(--cw, var(--u)) + (var(--cols) - 1) * var(--gap));
+    /* Plaats voor de schaduw van de kaartjes. */
+    padding: 2px 2px 6px;
+    box-sizing: content-box;
+}
+
+/* ================================================================
+   5. Een kaartje: achterkant (dicht) en voorkant (open)
+   ================================================================ */
+
+.card {
+    flex: none;
+    position: relative;
+    width: var(--cw, auto);
+    height: var(--ch, auto);
+    perspective: calc(var(--u) * 8);
+    cursor: pointer;
+    border-radius: calc(var(--u) * 0.14);
+    outline: none;
+}
+.card:focus-visible {
+    box-shadow: 0 0 0 3px rgba(231, 66, 122, 0.45);
+}
+.inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform var(--flip) ease;
+}
+.card.open .inner {
+    transform: rotateY(180deg);
+}
+.app.no-anim .inner {
+    transition: none;
+}
+.face {
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    border-radius: calc(var(--u) * 0.14);
+}
+
+/* Achterkant: effen Letterlab-kleur met een subtiel randje. */
+.back {
+    position: absolute;
+    inset: 0;
+    background: var(--teal);
+    box-shadow:
+        inset 0 0 0 calc(var(--u) * 0.05) rgba(255, 255, 255, 0.28),
+        var(--tile-shadow);
+    transition: background-color 0.15s;
+}
+.card:hover .back {
+    background: var(--teal-dark);
+}
+
+/* Voorkant: tekst, afbeelding en/of geluid. Ze bepaalt de maat van
+   het kaartje; alle kaartjes krijgen dezelfde maat (--cw en --ch). */
+.item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--u) * 0.05);
+    min-width: calc(var(--u) * 1.2);
+    min-height: calc(var(--u) * 1.2);
+    padding: calc(var(--u) * 0.1) calc(var(--u) * 0.16);
+    border: 1.5px solid var(--tile-line);
+    background: #fff;
+    color: var(--ink);
+    line-height: 1.1;
+    white-space: nowrap;
+    box-shadow: var(--tile-shadow);
+}
+.front {
+    width: var(--cw, auto);
+    height: var(--ch, auto);
+    transform: rotateY(180deg);
+    transition: border-color 0.15s, background-color 0.15s;
+}
+.item-text {
+    display: block;
+    font-size: calc(var(--u) * 0.3);
+}
+.item.text-only .item-text {
+    font-size: calc(var(--u) * 0.6);
+    line-height: 1.15;
+}
+.item-img {
+    display: block;
+    height: var(--u);
+    width: auto;
+    max-width: calc(var(--u) * 1.6);
+    object-fit: contain;
+    border-radius: calc(var(--u) * 0.06);
+    pointer-events: none;
+}
+.item-img.missing {
+    width: var(--u);
+    background: repeating-linear-gradient(45deg, #eef4f5 0 6px, #fff 6px 12px);
+}
+/* Alleen geluid: een groot, licht luidsprekertje (lijntekening). */
+.item.sound-only {
+    color: var(--teal-light);
+}
+.item.sound-only > .icon {
+    width: calc(var(--u) * 0.7);
+    height: calc(var(--u) * 0.7);
+    stroke-width: 1.5;
+}
+.item.is-playing {
+    color: var(--teal);
+}
+/* Klein luidsprekertje: dit kaartje kun je beluisteren. */
+.sound-mark {
+    position: absolute;
+    top: 2px;
+    right: 3px;
+    display: grid;
+    color: var(--teal);
+    opacity: 0.7;
+    pointer-events: none;
+}
+.sound-mark .icon {
+    width: clamp(10px, calc(var(--u) * 0.2), 20px);
+    height: clamp(10px, calc(var(--u) * 0.2), 20px);
+    stroke-width: 2;
+}
+
+/* Juist paar: groen kader, blijft open. Fout paar: rood kader. */
+.card.good .front {
+    border-color: var(--good);
+    box-shadow: inset 0 0 0 2px var(--good), var(--tile-shadow);
+}
+.card.wrong .front {
+    border-color: var(--bad);
+    box-shadow: inset 0 0 0 2px var(--bad), var(--tile-shadow);
+}
+.card.good,
+.app.previewing .card {
+    cursor: default;
+}
+
+/* ================================================================
+   6. Terugkoppeling als alle paren gevonden zijn
+   ================================================================ */
+
+.feedback {
+    flex: none;
+    height: 48px;
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    visibility: hidden;
+}
+.feedback.good {
+    visibility: visible;
+    color: var(--good);
+}
+.feedback > .icon {
+    width: 34px;
+    height: 30px;
+    stroke-width: 3;
+}
+.feedback-text {
+    font-size: 1.5rem;
+}
+/* Kleine versie: geen vaste strook, maar midden over het bord. */
+.app.compact .feedback {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 20;
+    height: auto;
+    margin: 0;
+    padding: 6px 10px 6px 16px;
+    border-radius: 999px;
+    transform: translate(-50%, -50%);
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 2px 12px rgba(23, 48, 66, 0.22);
+}
+.retry-btn {
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--blue);
+    color: var(--teal-dark);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+}
+.retry-btn .icon {
+    width: 22px;
+    height: 22px;
+}
+
+/* ================================================================
+   7. Uitlegpagina (link zonder oefening)
+   ================================================================ */
+
+.app.help-page {
+    height: auto;
+    overflow: visible;
+    user-select: text;
+    -webkit-user-select: text;
+}
+.help {
+    width: min(100%, 760px);
+    margin: 0 auto;
+    padding: 20px 18px 40px;
+    line-height: 1.5;
+}
+.help h1 {
+    color: var(--teal);
+    font-size: 1.6rem;
+    margin: 0 0 8px;
+}
+.help code {
+    background: var(--blue);
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-size: 0.95em;
+}
+.help table {
+    width: 100%;
+    table-layout: fixed;
+    overflow-wrap: anywhere;
+    border-collapse: collapse;
+    margin: 10px 0 16px;
+    font-size: 0.95rem;
+}
+.help th:first-child {
+    width: 30%;
+}
+.help th,
+.help td {
+    text-align: left;
+    vertical-align: top;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--line);
+}
+.help a {
+    color: var(--teal-dark);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .inner {
+        transition: none;
+    }
+}
