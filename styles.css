@@ -21,8 +21,10 @@
     --good-soft: #e3f4ec;
     --bad: #c53b56;
     --bad-soft: #fee7ed;
-    --tile-line: #cbd8db;
-    --tile-shadow: 0 2px 3px rgba(23, 48, 66, 0.1), 0 6px 14px rgba(23, 48, 66, 0.14);
+    --tile-line: #dfe3e5;
+    --tile-shadow: 0 1px 2px rgba(20, 30, 40, 0.08), 0 2px 6px rgba(20, 30, 40, 0.08);
+    /* Kaartjes: wit, dunne rand, bijna rechte hoeken (zoals de e-learning). */
+    --radius: 2px;
     /* Hoe lang het omdraaien duurt (zie ook FLIP_MS in app.js). */
     --flip: 0.35s;
 }
@@ -78,7 +80,7 @@ button {
 .app {
     --u: 60px;
     --cols: 4;
-    --gap: calc(var(--u) * 0.16);
+    --gap: calc(var(--u) * 0.15);
     position: relative;
     height: 100svh;
     display: flex;
@@ -168,11 +170,11 @@ button {
     height: var(--ch, auto);
     perspective: calc(var(--u) * 8);
     cursor: pointer;
-    border-radius: calc(var(--u) * 0.14);
+    border-radius: var(--radius);
     outline: none;
 }
 .card:focus-visible {
-    box-shadow: 0 0 0 3px rgba(231, 66, 122, 0.45);
+    box-shadow: 0 0 0 2px rgba(8, 127, 140, 0.45);
 }
 .inner {
     position: relative;
@@ -190,21 +192,21 @@ button {
 .face {
     -webkit-backface-visibility: hidden;
     backface-visibility: hidden;
-    border-radius: calc(var(--u) * 0.14);
+    border-radius: var(--radius);
 }
 
-/* Achterkant: effen Letterlab-kleur met een subtiel randje. */
+/* Achterkant: een wit kaartje met een dunne rand. */
 .back {
     position: absolute;
     inset: 0;
-    background: var(--teal);
-    box-shadow:
-        inset 0 0 0 calc(var(--u) * 0.05) rgba(255, 255, 255, 0.28),
-        var(--tile-shadow);
-    transition: background-color 0.15s;
+    background: #fff;
+    border: 1px solid var(--tile-line);
+    box-shadow: var(--tile-shadow);
+    transition: border-color 0.15s, box-shadow 0.15s;
 }
 .card:hover .back {
-    background: var(--teal-dark);
+    border-color: #b9c9cc;
+    box-shadow: 0 1px 2px rgba(20, 30, 40, 0.1), 0 4px 10px rgba(20, 30, 40, 0.12);
 }
 
 /* Voorkant: tekst, afbeelding en/of geluid. Ze bepaalt de maat van
@@ -215,11 +217,11 @@ button {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: calc(var(--u) * 0.05);
-    min-width: calc(var(--u) * 1.2);
-    min-height: calc(var(--u) * 1.2);
-    padding: calc(var(--u) * 0.1) calc(var(--u) * 0.16);
-    border: 1.5px solid var(--tile-line);
+    gap: calc(var(--u) * 0.06);
+    min-width: calc(var(--u) * 1.3);
+    min-height: calc(var(--u) * 1.3);
+    padding: calc(var(--u) * 0.12);
+    border: 1px solid var(--tile-line);
     background: #fff;
     color: var(--ink);
     line-height: 1.1;
@@ -234,19 +236,19 @@ button {
 }
 .item-text {
     display: block;
-    font-size: calc(var(--u) * 0.3);
+    font-size: calc(var(--u) * 0.22);
 }
 .item.text-only .item-text {
-    font-size: calc(var(--u) * 0.6);
+    font-size: calc(var(--u) * 0.36);
     line-height: 1.15;
 }
 .item-img {
     display: block;
     height: var(--u);
     width: auto;
-    max-width: calc(var(--u) * 1.6);
+    max-width: calc(var(--u) * 1.3);
     object-fit: contain;
-    border-radius: calc(var(--u) * 0.06);
+    border-radius: 0;
     pointer-events: none;
 }
 .item-img.missing {
@@ -258,9 +260,9 @@ button {
     color: var(--teal-light);
 }
 .item.sound-only > .icon {
-    width: calc(var(--u) * 0.7);
-    height: calc(var(--u) * 0.7);
-    stroke-width: 1.5;
+    width: calc(var(--u) * 0.46);
+    height: calc(var(--u) * 0.46);
+    stroke-width: 1.3;
 }
 .item.is-playing {
     color: var(--teal);
@@ -276,19 +278,19 @@ button {
     pointer-events: none;
 }
 .sound-mark .icon {
-    width: clamp(10px, calc(var(--u) * 0.2), 20px);
-    height: clamp(10px, calc(var(--u) * 0.2), 20px);
-    stroke-width: 2;
+    width: clamp(10px, calc(var(--u) * 0.16), 16px);
+    height: clamp(10px, calc(var(--u) * 0.16), 16px);
+    stroke-width: 1.6;
 }
 
 /* Juist paar: groen kader, blijft open. Fout paar: rood kader. */
 .card.good .front {
     border-color: var(--good);
-    box-shadow: inset 0 0 0 2px var(--good), var(--tile-shadow);
+    box-shadow: inset 0 0 0 1px var(--good), var(--tile-shadow);
 }
 .card.wrong .front {
     border-color: var(--bad);
-    box-shadow: inset 0 0 0 2px var(--bad), var(--tile-shadow);
+    box-shadow: inset 0 0 0 1px var(--bad), var(--tile-shadow);
 }
 .card.good,
 .app.previewing .card {
@@ -319,7 +321,7 @@ button {
     stroke-width: 3;
 }
 .feedback-text {
-    font-size: 1.5rem;
+    font-size: 1.2rem;
 }
 /* Kleine versie: geen vaste strook, maar midden over het bord. */
 .app.compact .feedback {
@@ -329,8 +331,8 @@ button {
     z-index: 20;
     height: auto;
     margin: 0;
-    padding: 6px 10px 6px 16px;
-    border-radius: 999px;
+    padding: 6px 8px 6px 14px;
+    border-radius: 4px;
     transform: translate(-50%, -50%);
     background: rgba(255, 255, 255, 0.95);
     box-shadow: 0 2px 12px rgba(23, 48, 66, 0.22);

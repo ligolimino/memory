@@ -537,8 +537,11 @@
             cw = Math.max(cw, node.offsetWidth);
             ch = Math.max(ch, node.offsetHeight);
         });
-        app.style.setProperty("--cw", `${Math.ceil(cw)}px`);
-        app.style.setProperty("--ch", `${Math.ceil(ch)}px`);
+        // Vierkante kaartjes, zoals in de e-learning (tenzij een afbeelding
+        // of woord breder is).
+        const side = Math.ceil(Math.max(cw, ch));
+        app.style.setProperty("--cw", `${Math.max(side, Math.ceil(cw))}px`);
+        app.style.setProperty("--ch", `${side}px`);
     }
 
     // Welke aantallen per rij proberen? De voorkeur (rijen van 4, zoals in
